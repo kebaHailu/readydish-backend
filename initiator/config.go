@@ -29,13 +29,21 @@ func LoadConfig() (*Config, error) {
 	// Load .env file if it exists (optional, won't error if missing)
 	_ = godotenv.Load()
 
+	host := getEnv("DB_HOST", "localhost")
+
+	// Default SSL mode: require for remote hosts, disable for localhost
+	defaultSSLMode := "disable"
+	if host != "localhost" && host != "127.0.0.1" {
+		defaultSSLMode = "require"
+	}
+
 	dbConfig := DatabaseConfig{
-		Host:     getEnv("DB_HOST", "localhost"),
+		Host:     host,
 		Port:     getEnv("DB_PORT", "5432"),
 		User:     getEnv("DB_USER", "postgres"),
 		Password: getEnv("DB_PASSWORD", ""),
 		DBName:   getEnv("DB_NAME", "readydish"),
-		SSLMode:  getEnv("DB_SSLMODE", "disable"),
+		SSLMode:  getEnv("DB_SSLMODE", defaultSSLMode),
 	}
 
 	serverConfig := ServerConfig{
